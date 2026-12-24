@@ -83,14 +83,12 @@ internal static class Http
 
     static string Catches(int lines)
     {
-        var (held, _) = AntiCheat.Export();
         string[] log = Array.Empty<string>();
         var file = Path.Combine(Paths.BepInExRootPath, "CrewPermissions.cheats.log");
         try { if (File.Exists(file)) { var all = File.ReadAllLines(file); log = all.Skip(Math.Max(0, all.Length - Math.Clamp(lines, 0, 500))).ToArray(); } } catch { }
         return Json(new
         {
             popups = Alerts.Export().Select(a => new { id = a.Sender.ToString(), name = a.Name, what = a.What, count = a.Count, decided = a.Banned }).ToArray(),
-            held = held.Select(h => new { id = h.Sender.ToString(), name = Players.Name(h.Sender), dollars = h.Dollars }).ToArray(),
             log,
         });
     }

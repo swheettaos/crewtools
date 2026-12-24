@@ -11,13 +11,12 @@ namespace CrewTools;
 // Crew Tools: host tools for crew games, one plugin, one CREW TOOLS window in the pause menu. Only the host needs it.
 //
 //   Plugin.cs      settings, start-up and shut-down (Tools), the BepInEx plugin, and the Driver that runs Tools each frame
-//   Hooks.cs       every hook into the game, one per game method; each calls the modules below
+//   Hooks.cs       every hook into the game, one per game method (and one on every crew message handler); each calls the modules below
 //   Players.cs     everything kept per crew-mate (switches, trust, passes) in CrewTools.players.txt
-//   GameLimits.cs  the game's own crew limits (1.0.6 on) kept the same as the Build and Shop switches
+//   GameLimits.cs  the game's own crew limits, set from the switches (the game checks them itself)
 //   Crew.cs        the crew-mates in the game right now
 //   Guard.cs       the permission check on every crew message (from Crew Permissions by tylerun)
 //   AntiCheat.cs   money checks (tylerun) and the cheat watch (ours); what a catch gets. Alerts.cs: its popup
-//   Returns.cs     a refused cargo sale's capsule given back (tylerun)
 //   Zones.cs       protected bases          Spending.cs   the 30-minute spending cap
 //   Owners.cs      who built what; ban reclaim and vehicles on leaving
 //   Cleanup.cs     loose capsules every N minutes, and removals spread over frames (Remover)
@@ -57,11 +56,17 @@ public sealed class Plugin : BasePlugin
 // Everything Crew Tools does, started and stopped as a whole. BepInEx starts it through Plugin; a loader that reloads
 // plugins in place while the game runs can also use it directly: it creates Tools, calls Start(state) and every frame
 // Update() and LateUpdate(), and before dropping it Stop(), whose answer is the next copy's state. Stop() undoes all
-// Start() did (game hooks, windows, the popup) and hands over what is in flight: spending in the last 30 minutes,
-// building money held for its building, a ban reclaim's queue, cheating popups not yet answered.
+// Start() did (game hooks, windows, the popup) and hands over what is in flight: spending in the last 30 minutes, a ban
+// reclaim's queue, cheating popups not yet answered.
 public sealed class Tools
 {
-    internal const string Guid = "swheet.moonsweepers.crewtools", Version = "1.2.7";
+    internal const string Guid = "swheet.moonsweepers.crewtools", Version = "1.3.0";
+    // The oldest Moon Sweepers this Crew Tools runs on: the game's crew code it hooks changed in 1.1.2. On an older game
+    // it stays off and says so (Start). tools/package.sh writes it into the release notes, where LunarLink's updater
+    // reads it and won't install this version on an older game.
+    internal const string NeedsGame = "1.1.2";
+    // the game is older than NeedsGame: nothing is hooked, and the window says why
+    internal static string Unsupported;
     internal static ConfigFile Config;                                    // set by Plugin; otherwise opened here
     internal static BepInEx.Logging.ManualLogSource Log;
     BepInEx.Logging.ManualLogSource ownLog;
@@ -70,6 +75,9 @@ public sealed class Tools
     public void Start(string state)
     {
         if (Log == null) { ownLog = BepInEx.Logging.Logger.CreateLogSource("Crew Tools"); Plugin.L = ownLog; } else Plugin.L = Log;
+        // first, before anything that touches the game's types: on an older game they may not be there
+        Unsupported = TooOld();
+        if (Unsupported != null) { Plugin.Hooked = Unsupported; Plugin.L.LogError(Unsupported); return; }
         var cfg = Config ?? new ConfigFile(System.IO.Path.Combine(Paths.ConfigPath, Guid + ".cfg"), true);
         Trace.Start(cfg, fresh: state == null);
         foreach (var b in Plugin.Bases)
@@ -95,6 +103,16 @@ public sealed class Tools
         Plugin.L.LogInfo($"Crew Tools {Version} {(state == null ? "loaded" : "reloaded")}; it works only while you host a crew game");
     }
 
+    // why this game is too old for this Crew Tools (null: it isn't, or its version can't be read)
+    static string TooOld()
+    {
+        string game = null;
+        try { game = Application.version; } catch { }
+        if (!System.Version.TryParse(game, out var have) || !System.Version.TryParse(NeedsGame, out var need) || have >= need) return null;
+        return $"Crew Tools {Version} needs Moon Sweepers {NeedsGame} or later, and this game is {game}: Crew Tools is off. " +
+               "Update the game in Steam, or go back to Crew Tools 1.2.7 (github.com/swheettaos/crewtools/releases).";
+    }
+
     // Crew Tools only works while you host a crew game (user, 2026-11-15): playing alone or in someone else's game it
     // has no game hooks in, says nothing in chat and cleans nothing up. The hooks go in when hosting starts and come out
     // when it stops.
@@ -111,6 +129,7 @@ public sealed class Tools
             try { harmony.CreateClassProcessor(type).Patch(); n++; Trace.Log("hooked " + type.Name); }
             catch (Exception e) { failed++; Plugin.L.LogError($"Couldn't hook {type.Name}; that part of Crew Tools is off: {e.Message}"); }
         }
+        n += Hooks.Senders.Patch(harmony);
         GameLimits.Start(harmony);
         Cleanup.Restart();
         hooked = true;
@@ -127,6 +146,11 @@ public sealed class Tools
 
     public string Stop()
     {
+        if (Unsupported != null)                                          // nothing was loaded: nothing to save (an empty players file)
+        {
+            if (ownLog != null) { BepInEx.Logging.Logger.Sources.Remove(ownLog); ownLog = null; }
+            return null;
+        }
         harmony?.UnpatchSelf(); harmony = null; hooked = false;
         Ui.Stop(); Alerts.Stop(); Widgets.Stop();
         try { Players.Save(); } catch (Exception e) { Plugin.L.LogWarning("saving players: " + e.Message); }
@@ -138,10 +162,10 @@ public sealed class Tools
 
     // Runs every module once a frame (each decides for itself how often it really works). Each has its own error catch:
     // a module that throws is switched off until Crew Tools starts again, and the rest carry on. The anti-cheat is never
-    // switched off (held building money would never be paid); its errors are logged at most every 10 s.
+    // switched off; its errors are logged at most every 10 s.
     readonly (string name, Action run)[] modules =
     {
-        ("cheating popup", Alerts.Update), ("capsules given back", Returns.Update), ("welcome", Welcome.Update),
+        ("cheating popup", Alerts.Update), ("welcome", Welcome.Update),
         ("players", Players.Update), ("cleanup", Cleanup.Update), ("removals", Remover.Update), ("protected bases", Zones.Update),
         ("server name", ServerName.Update), ("game limits", GameLimits.Update),
     };
@@ -150,6 +174,7 @@ public sealed class Tools
 
     public void Update()
     {
+        if (Unsupported != null) return;                                  // no window either: it would save an unloaded players file
         try { Ui.Update(); } catch (Exception e) { if (Time.unscaledTime - uiErrorAt > 10f) { uiErrorAt = Time.unscaledTime; Plugin.L.LogWarning("window: " + e.Message); } }
         bool hosting = Crew.Hosting;
         if (hosting != hooked) { if (hosting) Hook(); else Unhook(); }
@@ -169,10 +194,12 @@ public sealed class Tools
         }
     }
 
-    public void LateUpdate() { try { Ui.LateUpdate(); } catch { } }
+    public void LateUpdate() { if (Unsupported != null) return; try { Ui.LateUpdate(); } catch { } }
 
     // HTTP requests a host passes on to plugins (Http.cs): /crew/... answered, anything else is not ours (null)
-    public string HandleHttp(string method, string path, System.Collections.Specialized.NameValueCollection query, string body) => Http.Handle(method, path, query);
+    public string HandleHttp(string method, string path, System.Collections.Specialized.NameValueCollection query, string body) =>
+        Unsupported == null ? Http.Handle(method, path, query)
+        : path.StartsWith("/crew") ? "{\"ok\":false,\"error\":" + System.Text.Json.JsonSerializer.Serialize(Unsupported) + "}" : null;
     public string[] HttpHelp() => Http.Help;
 
     // Where Crew Tools' releases are, for a mod that updates plugins (it asks UpdateFeed()): the latest GitHub release's

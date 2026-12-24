@@ -22,7 +22,7 @@ built for it:
 | | On its own | With LunarLink |
 |---|---|---|
 | **Updating** | Download the new zip, close the game, unzip, start again | F9 → UPDATES → **Update**: downloaded from this repo's releases, checked against GitHub's SHA-256 and reloaded in place, **no restart** |
-| **Your crew during an update** | Everyone leaves while you restart | Nobody notices: spending in the last 30 minutes, building money held, a ban reclaim in progress and unanswered cheating popups carry over to the new version |
+| **Your crew during an update** | Everyone leaves while you restart | Nobody notices: spending in the last 30 minutes, a ban reclaim in progress and unanswered cheating popups carry over to the new version |
 | **Turning it off** | Remove the DLL and restart | F9 → HOT PLUGINS → **Disable**: unloaded from memory at once; **Enable** brings it back |
 | **Scripts and tools** | - | HTTP requests under `/crew/` (players, catches, settings, kick, ban, cleanup), listed in LunarLink's `/help` |
 | **An AI assistant** | - | Through LunarLink's [MCP server](https://github.com/swheettaos/lunarlink/wiki/MCP), Crew Tools' requests become tools: ask Claude "who's online, and has anyone been caught?" |
@@ -47,21 +47,18 @@ is tylerun's design):
 
 | File | What |
 |---|---|
-| `Guard.cs` | The permission check on every crew message (build, demolish, sell, shop, capsules) and the pricing of what a crew-mate builds or removes |
+| `Guard.cs` | The permission check on every crew message (build, demolish, sell, shop, capsules) |
 | `Hooks.cs` | The hooks marked "(Crew Permissions)": which game methods are checked |
-| `AntiCheat.cs` | Its money section: building money must match what was really built or removed; impossible amounts, trick money and kilograms are caught; and what a catch gets (all permissions off, then ban, kick or ask the host) |
+| `AntiCheat.cs` | Impossible kilograms are caught, and what a catch gets (all permissions off, then ban, kick or ask the host). Its building-money checks were removed in 1.3.0: the game now charges for building itself |
 | `Alerts.cs` | Telling the host about a catch (redesigned for Crew Tools) |
-| `Returns.cs` | A refused cargo sale gives the capsule back, beside the player |
 | `Players.cs` | The permission switches (`Switch`, `Allowed`); the rest of the player record is Crew Tools' |
-| `Node.cs` | The five switches |
+| `Node.cs` | The switches (its five, and the game's own limits since 1.3.0) |
 
 Its roles (Visitor, Crew, Trusted) are gone: every player was loaded as a Visitor, so they never applied.
 
 Changed in Crew Tools (marked "Crew Tools:" in the code):
 
 - Vehicle messages always go through (driving, parking, recalling); only buying or upgrading needs Shop.
-- Building money right after a refused action is refused quietly instead of called cheating (an honest player was
-  banned for a refused demolish's $50 refund).
 - The permission check also applies protected bases and the spending cap.
 - Its settings moved into the Crew Tools config (`[AntiCheat]`); its old window is replaced by the CREW TOOLS tabs.
 - Its player file is merged with Crew Tools' (`CrewTools.players.txt`).
@@ -72,7 +69,9 @@ cheat watch section of `AntiCheat.cs`.
 
 ## Install
 
-Needs **BepInEx 6 (IL2CPP)**, as the game's other mods use.
+Needs **Moon Sweepers 1.1.2 or later** and **BepInEx 6 (IL2CPP)**, as the game's other mods use. On an older game
+Crew Tools 1.3.0 stays off and says why in the log; use [Crew Tools 1.2.7](https://github.com/swheettaos/crewtools/releases/tag/v1.2.7)
+there.
 
 1. Download `CrewTools-<version>.zip` from [Nexus Mods](https://www.nexusmods.com/moonsweepers/mods/149) or the [latest GitHub release](https://github.com/swheettaos/crewtools/releases/latest).
 2. Close the game and unzip it into the game folder, so you get `Moon Sweepers/BepInEx/plugins/CrewTools/CrewTools.dll`.
@@ -98,13 +97,13 @@ install "players: new CrewTools.players.txt (no earlier player files)".
 
 | | |
 |---|---|
-| **Permissions** | Per player: Build, Demolish, Sell, Shop, Capsules, each on or off. A refused sale isn't paid: dust goes back into the player's hopper, a cargo capsule is given back. Capsules moved by a tool, brush or vacuum are always allowed. |
-| **Game crew limits** | Moon Sweepers 1.0.6 adds its own per-player limits (Build, Drive, Spend: hold Tab, right mouse button). Crew Tools keeps them the same as its switches: Build to the game's Build, Shop to its Spend, both ways. Drive is the game's own. On 1.0.5 there are none, and Crew Tools works as before. |
+| **Permissions** | Per player, each on or off: Build, Demolish, Sell (dust sales), Shop and Capsules (picking up and putting down capsules by hand; a tool, brush or vacuum is always allowed), and the game's own crew limits Drive, Configure (machine and sorter settings), Take (from storage), Supply (filling machines and storage), Research and Creative. A refused dust sale isn't paid, and the dust goes back to the player. |
+| **Game crew limits** | The game has its own per-player limits (hold Tab, right mouse button) and checks them on every crew message, new kinds a game update brings included. Crew Tools sets them from its switches (Shop is the game's Spend), and a limit changed in the game's crew menu moves the matching switch. Demolish, Sell and Capsules are Crew Tools' own. |
 | **Protected bases** | Restrict only: nobody is banned for it. Crew-mates within N metres of a base's station can look but can't build, demolish, sell, shop or handle capsules. They can use their vehicles there (drive, park, recall), but not buy or upgrade one. The first time they walk into a protected base after joining they're told once in crew chat: "@name: this area (South base) is restricted." Refused actions after that are refused quietly, with no chat spam. You (the host) are never restricted. Map teleports still work. Give a crew-mate a pass for chosen bases with Passes in their player row. |
 | **Vehicles** | Crew-mates can always drive, park and recall vehicles they own, also with Shop off, inside a protected base, or over the spending cap. Only buying or upgrading a vehicle needs Shop (and no zone, and room under the cap). |
 | **Spending cap** | Each crew-mate may spend at most $X in any 30 minutes (shop, buildings, robots, vehicles), priced before the purchase goes through. Trusted players have no cap. |
-| **New players** | A player seen for the first time starts with the new-player switches you choose on the Rules tab (default: build, sell, shop, capsules on; demolish off). Everyone already known keeps their own switches. On the Players tab a switch that differs from the default is marked * (e.g. "off*"); Manage > Reset to defaults sets a player back to them. |
-| **Money anti-cheat** | A crew-mate's game sends the money for a build or a delete separately from the build itself. Crew Tools prices what each building message builds and removes (belts at the game's own price for their length, and pieces already gone from what it remembers of the last 5 minutes) and pays building money only when it matches. Money that matches nothing is never paid. A cost (money taken) is flagged in the cheats log, never a ban. A refund with a build or delete from them within 10 s is flagged, and a ban once these pass $20,000 in 10 minutes. A refund with no build or delete at all is cheating. Also cheating: money no build could cost, trick money over the limit, impossible kilograms. A catch: refused, every switch off, then Ban / Kick / Restrict, at once or ask you. |
+| **New players** | A player seen for the first time starts with the new-player switches you choose on the Rules tab (default: everything on except demolish). Everyone already known keeps their own switches. On the Players tab a switch that differs from the default is marked * (e.g. "off*"); Manage > Reset to defaults sets a player back to them. |
+| **Money** | The game prices and charges crew-mates' building, buying and selling itself. Crew Tools writes every change to the team's money, with what it was for, to `CrewPermissions.money.log`, and catches impossible kilograms in a sale, load or unload. A catch: refused, every switch off, then Ban / Kick / Restrict, at once or ask you. |
 | **Welcome** | A crew-chat greeting when someone joins, then one line per protected base. |
 | **Server name** | Your server name, saved and put on every game you host. |
 | **Cleanup** | Every N minutes, loose capsules and bricks lying around are removed, with a crew-chat warning a minute before. Spread over frames so the game doesn't hitch. |
@@ -138,10 +137,10 @@ Pause menu → **CREW TOOLS** (while on the Moon). One window, five tabs:
 
 | Tab | |
 |---|---|
-| **Players** | "In game" / "History" (everyone who has played here). One row per player: their five switches Build / Demolish / Sell / Shop / Capsules (on = orange; click to switch), Passes (which protected bases they may work in) and Manage (reset spending, trust, reset to defaults, restrict, kick, ban, or Unban for a banned player, also from History; remove from the list). Nine rows; scroll with the mouse wheel or Up / Down. |
+| **Players** | "In game" / "History" (everyone who has played here). One row per player: their eleven switches, Crew Tools' own (Build, Demolish, Sell, Shop, Capsules) and the game's limits (Drive, Configure, Take, Supply, Research, Creative) (on = orange; click to switch), Passes (which protected bases they may work in) and Manage (reset spending, trust, reset to defaults, restrict, kick, ban, or Unban for a banned player, also from History; remove from the list). Nine rows; scroll with the mouse wheel or Up / Down. |
 | **Bases** | Each base: PROTECTED / open, and its distance (- / +). |
 | **Rules** | Spending limit per 30 minutes; cleanup on/off and how often; ban reclaim and cleanup speed (Slow / Fast); what new players start with. |
-| **Anti-cheat** | On/off (money checks + cheat watch); a cheater gets Ban / Kick / Restrict; At once / Ask me; the trick-money limit; cheat watch on/off. |
+| **Anti-cheat** | On/off (kilogram checks + cheat watch); a cheater gets Ban / Kick / Restrict; At once / Ask me; cheat watch on/off. |
 | **Server** | The server name (Save); the welcome message on/off and its text (Save). |
 
 Every switch shows its state: orange = on, grey = off. In a choice, the lit button is the one in use.
@@ -158,15 +157,15 @@ In `BepInEx/config/swheet.moonsweepers.crewtools.cfg`; the window changes most o
 
 | Section | Settings |
 |---|---|
-| `[AntiCheat]` | Enabled, AutoBan, Punishment (Ban / Kick / None), BanKey (F7), IgnoreKey (F8), SlackDollars, MaxBuildMoney, MaxUnmatchedRefunds (20000), MaxTrickMoney, MaxKilograms; the cheat watch: Watch, Watch speed, Watch flying, Watch reach, Watch deposits, Watch teleports (each true/false) and their limits |
+| `[AntiCheat]` | Enabled, AutoBan, Punishment (Ban / Kick / None), BanKey (F7), IgnoreKey (F8), MaxKilograms; the cheat watch: Watch, Watch speed, Watch flying, Watch reach, Watch deposits, Watch teleports (each true/false) and their limits |
 | `[Protected bases]` | North/South/East/West = on/off (default: South on), "<Base> metres" = 150 |
 | `[Spending]` | Dollars per 30 minutes = 100000 |
 | `[Welcome]` | On, Text (`{name}` = the player, `{server}` = your server name). Crew chat takes 120 characters |
 | `[Cleanup]` | On, Every minutes = 30 |
 | `[Removal]` | Fast = false |
-| `[New players]` | Build, Demolish, Sell, Shop, Capsules = true/false |
+| `[New players]` | Build, Demolish, Sell, Shop, Capsules, Drive, Configure, Take, Supply, Research, Creative = true/false |
 | `[Server name]` | Name |
-| `[Debug]` | Trace = true: writes `BepInEx/CrewTools.trace.log`, a line for each join, each crew building message (what it built and removed, priced) and its money, and the first calls of some hooks, saved at once so the last lines survive a crash. Started empty each game start. Set false to stop it |
+| `[Debug]` | Trace = true: writes `BepInEx/CrewTools.trace.log`, a line for each join, each crew message for 30 s after a player's first, and the first calls of some hooks, saved at once so the last lines survive a crash. Started empty each game start. Set false to stop it |
 
 Files in `BepInEx/config`: `CrewTools.players.txt` (one line a player: Steam ID | name | switches on | trusted, hidden |
 base passes), `CrewTools.owners.txt` (who built what). Logs in `BepInEx`: `CrewPermissions.cheats.log`,
@@ -187,8 +186,8 @@ wiki's [For Tools](https://github.com/swheettaos/crewtools/wiki/For-Tools) page.
 against the SHA-256 GitHub publishes), in place when it runs hot.
 
 It can also be reloaded in place by a mod loader that reloads plugins while the game runs, such as [LunarLink](https://github.com/swheettaos/lunarlink): `Tools` (`Plugin.cs`) starts
-and stops as one piece and hands what is in flight (each crew-mate's spending in the last 30 minutes, building money
-held for its building, a ban reclaim in progress, cheating popups not answered yet) to its next start.
+and stops as one piece and hands what is in flight (each crew-mate's spending in the last 30 minutes, a ban reclaim in
+progress, cheating popups not answered yet) to its next start.
 
 ## Notes
 

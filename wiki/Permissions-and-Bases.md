@@ -2,31 +2,40 @@
 
 ## Permissions
 
-Per player: **Build**, **Demolish**, **Sell**, **Shop**, **Capsules**, each on or off (Players tab: orange = on, click to
-switch). A refused sale isn't paid: refused dust goes back into the player's hopper (the game does that itself), and a refused
-cargo capsule is given back, beside the player. Capsules moved by a tool, brush or vacuum are always
-allowed.
+Per player, each on or off (Players tab: orange = on, click to switch):
 
-**New players** start with the switches you choose on the Rules tab (default: build, sell, shop, capsules on;
-demolish off). Everyone already known keeps their own. On the Players tab a switch that differs from the default is
-marked `*` (e.g. "off*"); Manage > **Reset to defaults** sets a player back to them.
+| Switch | What it allows | Checked by |
+|---|---|---|
+| **Build** | Building | the game (its Build limit) and Crew Tools |
+| **Demolish** | Removing buildings and belts | Crew Tools |
+| **Sell** | Selling dust at a station (refused dust goes back to the player) | Crew Tools |
+| **Shop** | Buying: tools, containers, upgrades, vehicles | the game (its Spend limit) and Crew Tools |
+| **Capsules** | Picking up and putting down capsules by hand (a tool, brush or vacuum is always allowed) | Crew Tools |
+| **Drive** | Driving vehicles | the game |
+| **Configure** | Machine and sorter settings | the game |
+| **Take** | Taking from storage | the game |
+| **Supply** | Filling machines and storage | the game |
+| **Research** | Research | the game |
+| **Creative** | Creative building | the game |
 
-## The game's own crew limits (Moon Sweepers 1.0.6)
+**New players** start with the switches you choose on the Rules tab (default: everything on except Demolish). Everyone
+already known keeps their own. On the Players tab a switch that differs from the default is marked `*` (e.g. "off*");
+Manage > **Reset to defaults** sets a player back to them.
 
-From 1.0.6 the game has its own per-player limits, **Build**, **Drive** and **Spend**, set in its crew menu (hold
-**Tab**, then the **right mouse button**). Crew Tools keeps them the same as its switches:
+## The game's own crew limits
 
-| Crew Tools switch | Game limit |
-|---|---|
-| Build | Build |
-| Shop | Spend |
-| (none) | Drive: set it in the game's crew menu |
+The game has per-player limits of its own, set in its crew menu (hold **Tab**, then the **right mouse button**), and
+since Moon Sweepers 1.1.2 the host's game checks them on every crew message, so each limit covers every action of its
+kind, new ones a game update brings included. Crew Tools sets them from its switches (Shop is the game's **Spend**; the
+others have the same names). Either side can change them: switch one in Crew Tools and the game's
+limit follows; change one in the game's crew menu and the Crew Tools switch follows.
 
-Either side can change them: switch Build or Shop in Crew Tools and the game's limit follows; change Build or Spend in
-the game's crew menu and the Crew Tools switch follows. A player joining a public crew gets the game's own default
-there (no building or spending) only for a moment: Crew Tools sets them to their switches within a second, so a new
-player gets your new-player switches (Rules tab) and a returning one keeps their own. The game keeps its limits per save slot
-(`crew_limits.json`). On 1.0.5 the game has none and Crew Tools works as before.
+A player joining a public crew gets the game's own default there (no building or spending) only for a moment: Crew
+Tools sets them to their switches within a second, so a new player gets your new-player switches (Rules tab) and a
+returning one keeps their own. The game keeps its limits per save slot (`crew_limits.json`).
+
+Updating from 1.2.7: the first time you host with 1.3.0, each known player's six new switches are taken from the game's
+own limits for them, so nobody's permissions change.
 
 ## Protected bases
 

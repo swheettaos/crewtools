@@ -2,12 +2,33 @@
 
 Each release's section is its notes on the GitHub releases page (`tools/release.sh` tags it; GitHub publishes it).
 
-## Unreleased
+## 1.3.0
 
-- **The game's crew limits follow your new-player switches, public crews too.** 1.0.6 gives a player it hasn't seen in a
-  public crew no building or spending when they join. Crew Tools now sets every crew-mate in the game to their Crew
+For Moon Sweepers 1.1.2, which changed the crew code Crew Tools hooks: **this version needs 1.1.2 or later**, and 1.2.7
+doesn't work on 1.1.2. On an older game 1.3.0 stays off and says so in the log; LunarLink's updater (1.5.0 and later)
+won't offer it there.
+
+- **Every crew action is covered, new ones too.** The game now checks its own per-player crew limits on every crew
+  message: Build, Drive, Spend, Configure (machine and sorter settings), Take (from storage), Supply (filling machines
+  and storage), Research and Creative. Crew Tools sets them from its switches, so the Players tab has six new ones -
+  Drive, Configure, Take, Supply, Research, Creative - beside Build, Demolish, Sell, Shop and Capsules, and the Rules tab
+  sets all eleven for new players. A limit changed in the game's crew menu still moves the matching switch. Your known
+  players keep what they had: the first time you host with 1.3.0, their new switches are taken from the game's own
+  limits for them.
+- **Building is checked where the game builds.** The game now validates a crew-mate's building and charges for it
+  itself, so Crew Tools no longer rewrites building messages or prices them; it allows or refuses the whole message
+  (Build to build, Demolish to remove, with protected bases and the spending cap).
+- **The building-money checks are gone**, with nothing left to check: a crew-mate's game no longer sends money for
+  building. Their settings (SlackDollars, MaxBuildMoney, MaxUnmatchedRefunds, MaxTrickMoney) are no longer used. The
+  money log now names the crew message for money no action named (research, travel...), instead of noting the player.
+- **Sell covers dust sales.** Capsules (cargo) are under Capsules; the game now checks a capsule's reach itself. Crew
+  Tools no longer drops a refused sale's capsule back beside the player.
+- **Who sent each message:** every crew message handler is hooked by name, so the 16 the update added (machines,
+  sorters, storage, research, freight and more) are covered, and any a later update adds.
+- **The game's crew limits follow your new-player switches, public crews too.** The game gives a player it hasn't seen
+  in a public crew no building or spending when they join. Crew Tools sets every crew-mate in the game to their Crew
   Tools switches each second, so a new player gets the new-player switches from the Rules tab and a player Crew Tools
-  already knows keeps their own. Before, only a switch changed in Crew Tools reached the game.
+  already knows keeps their own.
 
 ## 1.2.7
 

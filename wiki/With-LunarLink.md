@@ -11,7 +11,7 @@ them from the game. Crew Tools is built for it.
 | | On its own | With LunarLink |
 |---|---|---|
 | **Updating** | Download the new zip, close the game, unzip, start again | F9 → UPDATES → **Update**: downloaded from this repo's releases, checked against GitHub's SHA-256 and reloaded in place, **no restart** |
-| **Your crew during an update** | Everyone leaves while you restart | Nobody notices: spending in the last 30 minutes, building money held, a ban reclaim in progress and unanswered cheating popups carry over to the new version |
+| **Your crew during an update** | Everyone leaves while you restart | Nobody notices: spending in the last 30 minutes, a ban reclaim in progress and unanswered cheating popups carry over to the new version |
 | **Turning it off** | Remove the DLL and restart | F9 → HOT PLUGINS → **Disable**: unloaded from memory at once; **Enable** brings it back |
 | **Scripts and tools** | - | HTTP requests under `/crew/` ([[For Tools]]), listed in LunarLink's `/help` and its F9 API tab |
 | **An AI assistant** | - | Through LunarLink's [MCP server](https://github.com/swheettaos/lunarlink/wiki/MCP), Crew Tools' requests become tools: ask Claude "who's online, and has anyone been caught?" |

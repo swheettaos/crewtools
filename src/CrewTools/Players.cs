@@ -1,13 +1,18 @@
 // Players: everything kept about each crew-mate, in one record and one file (BepInEx/config/CrewTools.players.txt).
 //
-//   switches   Build, Demolish, Sell, Shop, Capsules - each on or off (the permission switches, from Crew Permissions
-//              by tylerun, nexusmods.com/moonsweepers/mods/71; Guard checks them on every crew message)
+//   switches   Build, Demolish, Sell, Shop, Capsules (from Crew Permissions by tylerun, nexusmods.com/moonsweepers/
+//              mods/71) and Drive, Configure, Take, Supply, Research, Creative (the game's own limits) - each on or off;
+//              Guard checks Crew Tools' own, and GameLimits sets the game's from them
 //   trusted    no spending cap (Spending)
 //   passes     protected bases they may work in anyway (Zones)
 //   hidden     removed from the window's History list by the host; shown again when they come back
 //
 // A player seen for the first time starts with the new-player switches (Rules tab). Anyone already known keeps exactly
 // the switches they have; the window marks each switch that differs from the default (*).
+//
+// Up to 1.2.7 the file had only the first five switches. The first load of 1.3.0 gives each known player the six new
+// ones from the game's own crew limits for them (a player the game doesn't know gets the new-player switches), once
+// hosting starts and the game's limits can be read (FillNewSwitches); until then the file is saved without them.
 //
 // Before 1.0.0 this was two files: the switches in CrewPermissions.players.txt (from the original mod) and names, trust,
 // passes in CrewTools.players.txt (earlier Crew Tools builds). The first load reads both into the new file; the old
@@ -154,6 +159,10 @@ internal static class Players
     // One line a player:  Steam ID | name | +build +sell ... | trusted hidden | South North
 
     const string Header = "# Crew Tools players: Steam ID | name | switches on | trusted, hidden | base passes";
+    // the second line since 1.3.0: a file without it has only the first five switches
+    static string SwitchesLine => "# switches: " + string.Join(" ", Nodes.Select(n => n.ToString().ToLowerInvariant()));
+    static readonly Node[] AddedIn130 = { Node.Drive, Node.Configure, Node.Take, Node.Supply, Node.Research, Node.Creative };
+    static bool newSwitchesPending;
     static string FilePath => Path.Combine(Paths.ConfigPath, "CrewTools.players.txt");
 
     internal static void Load()
@@ -170,7 +179,9 @@ internal static class Players
 
     static void LoadFile()
     {
-        foreach (string raw in File.ReadAllLines(FilePath))
+        var lines = File.ReadAllLines(FilePath);
+        newSwitchesPending = !lines.Any(l => l.StartsWith("# switches:") && l.Contains(" drive"));
+        foreach (string raw in lines)
         {
             if (raw.StartsWith("#") || raw.Trim().Length == 0) continue;
             string[] f = raw.Split('|');
@@ -185,6 +196,28 @@ internal static class Players
     }
 
     static string[] Words(string s) => s.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+    // The first time hosting starts with 1.3.0 (GameLimits.Start): each known player's six new switches from the game's
+    // limits for them, or the new-player ones if the game doesn't know them. A player with every old switch off was
+    // restricted (a cheating catch, or Restrict): their new switches are off too.
+    internal static void FillNewSwitches()
+    {
+        if (!newSwitchesPending) return;
+        int fromGame = 0;
+        foreach (var p in players.Values)
+        {
+            bool restricted = !p.On.Any(n => !AddedIn130.Contains(n));
+            var limits = GameLimits.Of(p.Id); if (limits != null) fromGame++;
+            foreach (var n in AddedIn130)
+            {
+                var limit = GameLimits.Map.First(m => m.node == n).limit;
+                if (!restricted && (limits != null ? (limits.Value & limit) == 0 : Default(n))) p.On.Add(n); else p.On.Remove(n);
+            }
+        }
+        newSwitchesPending = false;
+        Save();
+        Plugin.L.LogInfo($"players: the new switches (drive, configure, take, supply, research, creative) set for {players.Count} known player(s), {fromGame} from the game's own crew limits");
+    }
 
     // before 1.0.0: CrewPermissions.players.txt ("id | name | role | +node ...") and CrewTools.players.txt (tab lines:
     // name / trusted / pass). Either, both or neither may be there (Crew Permissions alone, earlier Crew Tools builds,
@@ -232,9 +265,11 @@ internal static class Players
         try
         {
             var lines = new List<string> { Header };
+            if (!newSwitchesPending) lines.Add(SwitchesLine);                // not yet filled: still the old file (FillNewSwitches)
             foreach (var p in players.Values.OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase))
             {
-                string on = string.Join(" ", Nodes.Where(p.On.Contains).Select(n => "+" + n.ToString().ToLowerInvariant()));
+                string on = string.Join(" ", Nodes.Where(n => p.On.Contains(n) && !(newSwitchesPending && AddedIn130.Contains(n)))
+                    .Select(n => "+" + n.ToString().ToLowerInvariant()));
                 var flags = new List<string>();
                 if (p.Trusted) flags.Add("trusted"); if (p.Hidden) flags.Add("hidden");
                 lines.Add($"{p.Id} | {Clean(p.Name)} | {on} | {string.Join(" ", flags)} | {string.Join(" ", p.Passes)}");

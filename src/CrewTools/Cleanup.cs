@@ -84,7 +84,7 @@ internal static class Remover
             if (w.depots.ContainsKey(s))
             {
                 double r = 0; try { r = Il2CppSystem.Decimal.ToDouble(w.StructureRefund(s)); } catch { }
-                w.RemoveStructureNow(s); done++;
+                w.RemoveStructureNow(s, Steamworks.SteamUser.GetSteamID().m_SteamID.ToString()); done++;   // the host removes it
                 if (r > 0) { Owners.Pay(w, r); paid += r; }
             }
         }

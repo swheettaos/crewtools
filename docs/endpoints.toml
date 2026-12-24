@@ -6,12 +6,12 @@
 
 ["/crew/players"]
 group = "Players"
-about = "Everyone Crew Tools knows: online or not, banned, trusted, their five switches, their base passes, and how much of the 30-minute spending cap they've spent and have left."
+about = "Everyone Crew Tools knows: online or not, banned, trusted, their eleven switches, their base passes, and how much of the 30-minute spending cap they've spent and have left."
 use = "The roster behind any tool: a host dashboard, a script that finds who's close to the cap, or the `id` you need for every change."
 example = "GET /crew/players"
 answer = '''
 {"cap": 100000, "players": [{"id": "76561190000000001", "name": "Crewmate", "online": true, "trusted": false, "banned": false,
-  "switches": {"build": true, "demolish": false, "sell": true, "shop": true, "capsules": true},
+  "switches": {"build": true, "demolish": false, "sell": true, "shop": true, "capsules": true, "drive": true, "configure": true, "take": true, "supply": true, "research": true, "creative": true},
   "passes": ["North"], "spent": 12500, "left": 87500}]}
 '''
 notes = ["`id` is the player's Steam ID as text (it doesn't fit a JSON number).", "`left` is `null` for a trusted player: no cap."]
@@ -22,7 +22,7 @@ about = "Change a player, exactly as the Players tab's buttons do: their switche
 use = "A moderation script (restrict someone the moment they're caught), giving a friend a pass for an event, or resetting a builder's cap after a big planned build."
 params = [
   ["id", "Steam ID", "", "The player, as `/crew/players` lists them"],
-  ["build, demolish, sell, shop, capsules", "0|1", "", "Switch one permission off or on"],
+  ["build, demolish, sell, shop, capsules, drive, configure, take, supply, research, creative", "0|1", "", "Switch one permission off or on"],
   ["trust", "0|1", "", "Trusted players have no spending cap"],
   ["pass, passOn", "Base, 0|1", "passOn=1", "Let them work in a protected base (North, South, East or West), or take it back"],
   ["resetSpending", "1", "", "Give them their full 30-minute cap again"],
@@ -33,7 +33,7 @@ example = "POST /crew/players/modify?id=76561190000000001&pass=South&passOn=1&tr
 answer = '''
 {"ok": true, "done": ["trusted", "South pass given"],
  "player": {"id": "76561190000000001", "name": "Crewmate", "online": true, "trusted": true, "banned": false,
-  "switches": {"build": true, "demolish": false, "sell": true, "shop": true, "capsules": true},
+  "switches": {"build": true, "demolish": false, "sell": true, "shop": true, "capsules": true, "drive": true, "configure": true, "take": true, "supply": true, "research": true, "creative": true},
   "passes": ["North", "South"], "spent": 12500, "left": null}}
 '''
 errors = ["`{\"ok\":false,\"reason\":\"id= is required\"}`", "`\"reason\": \"pass= is one of North, South, East, West\"`"]
@@ -74,16 +74,15 @@ answer = '''
 
 ["/crew/catches"]
 group = "In the game"
-about = "Cheating popups waiting for your answer, building money held for a building that hasn't come yet, and the last lines of `CrewPermissions.cheats.log`."
+about = "Cheating popups waiting for your answer, and the last lines of `CrewPermissions.cheats.log`."
 use = "A moderation tool: see catches without opening the game's window, and decide on them from a script or a phone."
 params = [["lines", "int", "40", "How many lines of the cheats log to include"]]
 example = "GET /crew/catches?lines=5"
 answer = '''
 {"popups": [{"id": "76561190000000002", "name": "Speedy", "what": "cheat watch: moved at 48 m/s on foot (most 30)", "count": 1, "decided": false}],
- "held": [{"id": "76561190000000001", "name": "Crewmate", "dollars": 50}],
  "log": ["... Speedy (76561190000000002): cheat watch: moved at 48 m/s on foot (most 30) ..."]}
 '''
-notes = ["`what` is the reason as the popup shows it: a money catch such as \"sent trick money of $5,000\", or a cheat watch catch starting \"cheat watch: \"."]
+notes = ["`what` is the reason as the popup shows it: a kilogram catch such as \"sent selling dust of -50 kg\", or a cheat watch catch starting \"cheat watch: \"."]
 
 ["/crew/settings"]
 group = "Settings"
@@ -93,7 +92,7 @@ example = "GET /crew/settings"
 answer = '''
 {"zones": {"North": {"on": false, "metres": 150}, "South": {"on": true, "metres": 150}, "East": {"on": false, "metres": 150}, "West": {"on": false, "metres": 150}},
  "cap": 100000, "cleanup": true, "cleanupMinutes": 30, "welcome": true, "welcomeText": "Welcome to {server}, @{name}!",
- "name": "My Crew", "newPlayers": {"build": true, "demolish": false, "sell": true, "shop": true, "capsules": true}}
+ "name": "My Crew", "newPlayers": {"build": true, "demolish": false, "sell": true, "shop": true, "capsules": true, "drive": true, "configure": true, "take": true, "supply": true, "research": true, "creative": true}}
 '''
 
 ["/crew/settings/modify"]

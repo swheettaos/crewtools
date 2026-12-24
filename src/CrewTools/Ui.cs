@@ -57,8 +57,12 @@ internal static class Ui
     // the players list scrolls (2026-11-09: no way past the first four names): visibleRows rows show playerOrder
     // from playerTop
     static readonly List<(RectTransform row, Text label, Text basesText, List<(Node node, Image bg, Text text)> perms)> playerSlots = new();
+    // every switch, with its column heading: Crew Tools' own five, then the game's own limits (GameLimits)
     static readonly (Node node, string tag)[] PermNodes = {
-        (Node.Build, "Bld"), (Node.Demolish, "Dem"), (Node.Sell, "Sell"), (Node.Shop, "Shop"), (Node.Capsules, "Cap") };
+        (Node.Build, "Build"), (Node.Demolish, "Demol."), (Node.Sell, "Sell"), (Node.Shop, "Shop"), (Node.Capsules, "Caps"),
+        (Node.Drive, "Drive"), (Node.Configure, "Config"), (Node.Take, "Take"), (Node.Supply, "Supply"), (Node.Research, "Resrch"), (Node.Creative, "Creat.") };
+    // the switch columns: centre of the first, and the step between them (11 between the name and Passes)
+    const float PermX = -205f, PermStep = 46f;
     static void TogglePerm(ulong id, Node node) => Players.SetSwitch(id, node, !Players.Switch(Players.Get(id), node));
     static List<ulong> playerOrder = new(); static int playerTop;
     static void ScrollPlayers(int d) { playerTop = Math.Clamp(playerTop + d, 0, Math.Max(0, playerOrder.Count - visibleRows)); Refresh(); }
@@ -164,27 +168,27 @@ internal static class Ui
         refreshers.Add(() => { Paint(on, showOnline); Paint(hi, !showOnline); tabOnline.text = $"In game ({onlineIds.Count})"; int hist = History().Count(); tabHistory.text = $"History ({hist})"; });
         // column headings, lined up with the row's buttons below
         var head = Rect("Head", c, new Vector2(W, 30), new Vector2(0, 278), null);
-        Label(head, "Player", new Vector2(-W / 2 + 18 + 120, 0), new Vector2(240, 28), 15, Ink, TextAnchor.MiddleLeft);
-        string[] cols = { "Build", "Demolish", "Sell", "Shop", "Capsules" };
-        for (int q = 0; q < cols.Length; q++) Label(head, cols[q], new Vector2(-95 + q * 82, 0), new Vector2(80, 28), 15, Ink, TextAnchor.MiddleCenter);
-        Label(head, "Passes", new Vector2(330, 0), new Vector2(90, 28), 15, Ink, TextAnchor.MiddleCenter);
+        Label(head, "Player", new Vector2(-W / 2 + 18 + 110, 0), new Vector2(220, 28), 15, Ink, TextAnchor.MiddleLeft);
+        for (int q = 0; q < PermNodes.Length; q++) Label(head, PermNodes[q].tag, new Vector2(PermX + q * PermStep, 0), new Vector2(PermStep, 28), 12, Ink, TextAnchor.MiddleCenter);
+        Label(head, "Passes", new Vector2(318, 0), new Vector2(74, 28), 15, Ink, TextAnchor.MiddleCenter);
         for (int k = 0; k < visibleRows; k++)
         {
             int slot = k; float y = 236 - k * 54;
             var row = Rect("Player", c, new Vector2(W, 48), new Vector2(0, y), Panel); Shade(row, false);
-            var t = Label(row, "", new Vector2(-W / 2 + 18 + 150, 0), new Vector2(300, 46), 15, Ink, TextAnchor.MiddleLeft);
+            var t = Label(row, "", new Vector2(-W / 2 + 18 + 110, 0), new Vector2(220, 46), 14, Ink, TextAnchor.MiddleLeft);
             var perms = new List<(Node, Image, Text)>();
             for (int q = 0; q < PermNodes.Length; q++)
             {
                 var (node, _) = PermNodes[q];
-                var pb = Button(row, "", new Vector2(-95 + q * 82, 0), new Vector2(76, 36), () => { int i = playerTop + slot; if (i < playerOrder.Count) { TogglePerm(playerOrder[i], node); Refresh(); } });
+                var pb = Button(row, "", new Vector2(PermX + q * PermStep, 0), new Vector2(PermStep - 4, 36), () => { int i = playerTop + slot; if (i < playerOrder.Count) { TogglePerm(playerOrder[i], node); Refresh(); } });
                 perms.Add((node, pb.GetComponent<Image>(), pb.GetComponentInChildren<Text>()));
             }
-            var bb = Button(row, "", new Vector2(330, 0), new Vector2(90, 36), () => { int i = playerTop + slot; if (i < playerOrder.Count) OpenPasses(win, playerOrder[i]); });
-            Button(row, "Manage", new Vector2(415, 0), new Vector2(76, 36), () => { int i = playerTop + slot; if (i < playerOrder.Count) OpenManage(win, playerOrder[i]); }, true);
+            var bb = Button(row, "", new Vector2(318, 0), new Vector2(70, 36), () => { int i = playerTop + slot; if (i < playerOrder.Count) OpenPasses(win, playerOrder[i]); });
+            Button(row, "Manage", new Vector2(408, 0), new Vector2(100, 36), () => { int i = playerTop + slot; if (i < playerOrder.Count) OpenManage(win, playerOrder[i]); }, true);
             playerSlots.Add((row, t, bb.GetComponentInChildren<Text>(), perms));
         }
         Hint(c, "* differs from what new players start with (Rules tab). Manage > Reset to defaults sets them back.", 236 - visibleRows * 54 - 8);
+        Hint(c, "Build to Caps: Crew Tools' own. Drive to Creative: the game's own crew limits, kept the same as here.", 236 - visibleRows * 54 - 34);
         var none = Label(c, "", new Vector2(0, 236), new Vector2(W, 48), 18, Muted, TextAnchor.MiddleCenter);
         refreshers.Add(() => none.text = playerOrder.Count == 0 ? (showOnline ? "Nobody else is in the game." : "No one else has played here yet.") : "");
         RebuildOrder();
@@ -217,14 +221,17 @@ internal static class Ui
         var r3 = RowBox(c, 130); RowTitle(r3, "Ban reclaim and cleanup speed");
         Choice(r3, W / 2 - 14, new[] { "Slow", "Fast" }, () => Plugin.FastRemoval.Value ? 1 : 0, k => Plugin.FastRemoval.Value = k == 1);
         Hint(c, "Slow: no visible hitch. Fast: about twice as fast, small hitches.", 88);
+        // two rows of switches: Crew Tools' own and Drive, then the rest of the game's limits
         var r4 = RowBox(c, 30); RowTitle(r4, "New players start with", 260);
-        var nodes = Players.Nodes;
+        var r5 = RowBox(c, -36);
+        var nodes = Players.Nodes; const int perRow = 6;
         for (int i = 0; i < nodes.Length; i++)
         {
             var e = Plugin.StartWith[nodes[i]]; string n = nodes[i].ToString();
-            Toggle(r4, W / 2 - 14 - (nodes.Length - 1 - i) * 116, () => e.Value, () => e.Value = !e.Value, n, n, 110);
+            int inRow = Math.Min(perRow, nodes.Length - (i / perRow) * perRow);
+            Toggle(i < perRow ? r4 : r5, W / 2 - 14 - (inRow - 1 - i % perRow) * 106, () => e.Value, () => e.Value = !e.Value, n, n, 100);
         }
-        Hint(c, "Given to a player the first time they're seen. Players tab: * marks a switch that differs from these.", -12);
+        Hint(c, "Given to a player the first time they're seen. Players tab: * marks a switch that differs from these.", -82);
     }
 
     // ---------------- Anti-cheat
@@ -241,14 +248,11 @@ internal static class Ui
         var r3 = RowBox(c, 168); RowTitle(r3, "When");
         Choice(r3, W / 2 - 14, new[] { "At once", "Ask me" }, () => AntiCheat.AutoBan.Value ? 0 : 1, k => AntiCheat.AutoBan.Value = k == 0, 140);
         Hint(c, "Ask me: a popup lets you ban (F7) or let it go (F8). Restrict: their permissions go off, they stay.", 126);
-        var r4 = RowBox(c, 66); RowTitle(r4, "One trick paying more than this is cheating");
-        var trick = AntiCheat.MaxTrickMoney;
-        Stepper(r4, W / 2 - 14, () => $"${trick.Value:N0}", () => trick.Value = Math.Max(5000, trick.Value - 5000), () => trick.Value = Math.Min(10000000, trick.Value + 5000));
-        var r5 = RowBox(c, -10); RowTitle(r5, "Cheat watch (trainers like WeMod)");
-        Toggle(r5, W / 2 - 14, () => AntiCheat.Watch.Value, () => AntiCheat.Watch.Value = !AntiCheat.Watch.Value);
-        Hint(c, "Catches: super speed, flying, long reach, oversized or far-off dust deposits, teleports that skip the map.", -56);
-        Hint(c, "Never counts what was refused (permissions, protected bases), the host, or the first 20 s after joining.", -86);
-        Hint(c, "Limits are in the config file under [AntiCheat].", -116);
+        var r4 = RowBox(c, 66); RowTitle(r4, "Cheat watch (trainers like WeMod)");
+        Toggle(r4, W / 2 - 14, () => AntiCheat.Watch.Value, () => AntiCheat.Watch.Value = !AntiCheat.Watch.Value);
+        Hint(c, "Catches: super speed, flying, long reach, oversized or far-off dust deposits, teleports that skip the map.", 20);
+        Hint(c, "Never counts what was refused (permissions, protected bases), the host, or the first 20 s after joining.", -10);
+        Hint(c, "Limits are in the config file under [AntiCheat].", -40);
     }
 
     // ---------------- Server
@@ -321,7 +325,7 @@ internal static class Ui
                     bool on = Players.Switch(p, node);
                     if (bg != null) bg.color = on ? Accent : Btn;
                     string mark = on != Players.Default(node) ? "*" : "";       // differs from the new-player default
-                    if (tx != null) { tx.text = (on ? "ON" : "off") + mark; tx.color = on ? Ink : Dim; tx.fontSize = 16; }
+                    if (tx != null) { tx.text = (on ? "ON" : "off") + mark; tx.color = on ? Ink : Dim; tx.fontSize = 13; }
                 }
             }
             catch { }

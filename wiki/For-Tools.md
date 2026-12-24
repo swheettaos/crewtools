@@ -20,7 +20,7 @@ A=127.0.0.1:8765
 ## Recipes
 
 **A moderation watcher.** Every few seconds, `GET /crew/catches`; when `popups` has one that isn't `decided`, look at
-`what` (the reason, as the popup shows it: a money catch like "sent trick money of $5,000", or a cheat watch catch
+`what` (the reason, as the popup shows it: a kilogram catch like "sent selling dust of -50 kg", or a cheat watch catch
 like "cheat watch: moved at 48 m/s on foot (most 30)") and either ban (`POST /crew/players/remove?id=&ban=1`) or restrict (`POST /crew/players/modify?id=&restrict=1`)
 and look later.
 

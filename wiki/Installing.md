@@ -1,6 +1,8 @@
 # Installing
 
-Needs **BepInEx 6 (IL2CPP)**, as the game's other mods use. Only the host installs it. Two ways:
+Needs **Moon Sweepers 1.1.2 or later** and **BepInEx 6 (IL2CPP)**, as the game's other mods use. Only the host installs
+it. On an older game Crew Tools 1.3.0 stays off and says why in the log: use
+[1.2.7](https://github.com/swheettaos/crewtools/releases/tag/v1.2.7) there. Two ways:
 
 - **On its own** (below): a normal BepInEx plugin in `BepInEx/plugins/CrewTools/`.
 - **With [LunarLink](https://swheettaos.github.io/lunarlink/)**: in `BepInEx/hot/`, so it reloads and updates in place without restarts. See
