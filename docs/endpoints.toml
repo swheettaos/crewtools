@@ -104,7 +104,7 @@ params = [
   ["zone, metres", "Base, number", "", "Its radius round the station"],
   ["cap", "number", "", "The spending cap per 30 minutes"],
   ["name", "text", "", "Your server name"],
-  ["cleanup", "0|1", "", "The loose-capsule cleanup on or off"],
+  ["cleanup", "0|1", "", "The cleanup of loose capsules and recovery boxes on or off"],
   ["cleanupMinutes", "number", "", "How often it runs"],
 ]
 example = "POST /crew/settings/modify?zone=North&on=1&metres=200"
@@ -115,7 +115,7 @@ errors = ["`\"reason\": \"zone= is one of North, South, East, West\"`"]
 
 ["/crew/cleanup"]
 group = "Settings"
-about = "Start the loose-capsule cleanup in one minute; its warning goes to crew chat now."
+about = "Start the cleanup of loose capsules and recovery boxes in one minute; its warning goes to crew chat now."
 use = "Tidying the world before you save or before an event, without waiting for the timer."
 example = "POST /crew/cleanup"
 answer = '''

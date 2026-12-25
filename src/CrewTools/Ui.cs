@@ -215,7 +215,7 @@ internal static class Ui
         var r1 = RowBox(c, 300); RowTitle(r1, "Spending limit per player, any 30 minutes");
         Stepper(r1, W / 2 - 14, () => $"${Plugin.Cap.Value:N0}", () => Plugin.Cap.Value = Mathf.Max(10000, Plugin.Cap.Value - 10000), () => Plugin.Cap.Value = Mathf.Min(10000000, Plugin.Cap.Value + 10000));
         Hint(c, "Trusted players have no limit (Manage on the Players tab).", 258);
-        var r2 = RowBox(c, 200); RowTitle(r2, "Clean up loose capsules and bricks every");
+        var r2 = RowBox(c, 200); RowTitle(r2, "Clean up loose capsules and recovery boxes every");
         Stepper(r2, W / 2 - 140, () => $"{Plugin.CleanupMinutes.Value:0} min", () => Plugin.CleanupMinutes.Value = Mathf.Max(5, Plugin.CleanupMinutes.Value - 5), () => Plugin.CleanupMinutes.Value = Mathf.Min(240, Plugin.CleanupMinutes.Value + 5));
         Toggle(r2, W / 2 - 14, () => Plugin.CleanupOn.Value, () => Plugin.CleanupOn.Value = !Plugin.CleanupOn.Value);
         var r3 = RowBox(c, 130); RowTitle(r3, "Ban reclaim and cleanup speed");

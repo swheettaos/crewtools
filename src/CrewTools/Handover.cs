@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace CrewTools;
 
 // What Tools.Stop() hands the next copy of Crew Tools when it is reloaded in place (and Tools.Start(state) takes back):
-// spending in the last 30 minutes (Spending), a ban reclaim's removal queue (Remover) and cheating popups not answered
+// spending in the last 30 minutes (Spending), a ban reclaim's or cleanup's removal queue (Remover) and cheating popups not answered
 // yet (Alerts). Everything else is either in
 // the players and owners files already, or lasts only seconds.
 internal static class Handover
@@ -15,6 +15,7 @@ internal static class Handover
         public Dictionary<ulong, List<(float t, double d)>> Spent { get; set; }
         public int[] RemoveStructures { get; set; }
         public int[] RemoveCapsules { get; set; }
+        public int[] RemoveBoxes { get; set; }
         public double RemovePaid { get; set; }
         public int RemoveDone { get; set; }
         public List<(ulong Sender, string Name, string What, int Count, float At, bool Banned)> Alerts { get; set; }
@@ -24,9 +25,9 @@ internal static class Handover
 
     internal static string Save()
     {
-        var (structures, capsules, paid, done) = Remover.Export();
+        var (structures, capsules, boxes, paid, done) = Remover.Export();
         return JsonSerializer.Serialize(new State { Spent = Spending.Export(), RemoveStructures = structures,
-            RemoveCapsules = capsules, RemovePaid = paid, RemoveDone = done, Alerts = Alerts.Export() }, Options);
+            RemoveCapsules = capsules, RemoveBoxes = boxes, RemovePaid = paid, RemoveDone = done, Alerts = Alerts.Export() }, Options);
     }
 
     internal static void Load(string json)
@@ -36,7 +37,7 @@ internal static class Handover
             var s = JsonSerializer.Deserialize<State>(json, Options);
             if (s == null) return;
             if (s.Spent != null) Spending.Import(s.Spent);
-            Remover.Import((s.RemoveStructures ?? Array.Empty<int>(), s.RemoveCapsules ?? Array.Empty<int>(), s.RemovePaid, s.RemoveDone));
+            Remover.Import((s.RemoveStructures ?? Array.Empty<int>(), s.RemoveCapsules ?? Array.Empty<int>(), s.RemoveBoxes ?? Array.Empty<int>(), s.RemovePaid, s.RemoveDone));
             if (s.Alerts != null) Alerts.Import(s.Alerts);
             Plugin.L.LogInfo($"Crew Tools took over: {s.Spent?.Count ?? 0} spenders, {s.RemoveStructures?.Length ?? 0} removals queued, {s.Alerts?.Count ?? 0} popups");
         }

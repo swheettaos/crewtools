@@ -19,7 +19,7 @@ namespace CrewTools;
 //   AntiCheat.cs   money checks (tylerun) and the cheat watch (ours); what a catch gets. Alerts.cs: its popup
 //   Zones.cs       protected bases          Spending.cs   the 30-minute spending cap
 //   Owners.cs      who built what; ban reclaim and vehicles on leaving
-//   Cleanup.cs     loose capsules every N minutes, and removals spread over frames (Remover)
+//   Cleanup.cs     loose capsules and recovery boxes every N minutes, and removals spread over frames (Remover)
 //   Welcome.cs     the welcome in crew chat, and crew chat itself (Chat)      ServerName.cs   your server name
 //   Ui.cs          the CREW TOOLS window       Widgets.cs   the UI pieces it and the popup are built from
 //   Http.cs        answers to HTTP requests (/crew/...) when a host passes them on      Handover.cs   what a reload hands over
@@ -88,7 +88,7 @@ public sealed class Tools
         Plugin.WelcomeOn = cfg.Bind("Welcome", "On", true, "Greet each crew-mate in crew chat when they join, then tell them which bases are protected.");
         Plugin.WelcomeText = cfg.Bind("Welcome", "Text", "Welcome to the crew, @{name}!", "First line. {name} = the player (optional: {server} = your server name).");
         Plugin.Cap = cfg.Bind("Spending", "Dollars per 30 minutes", 100000f, "Most a crew-mate may spend in any 30 minutes (shop, building - robots included - vehicles). Trusted players have no limit.");
-        Plugin.CleanupOn = cfg.Bind("Cleanup", "On", true, "Remove loose capsules and bricks lying on the ground or stuck in the air, with a warning in crew chat a minute before.");
+        Plugin.CleanupOn = cfg.Bind("Cleanup", "On", true, "Remove loose capsules and bricks lying on the ground or stuck in the air, and recovery boxes, with a warning in crew chat a minute before.");
         Plugin.CleanupMinutes = cfg.Bind("Cleanup", "Every minutes", 30f, "How often.");
         foreach (var n in Players.Nodes)
             Plugin.StartWith[n] = cfg.Bind("New players", n.ToString(), n != Node.Demolish, $"New crew-mates start with {n} allowed (set when they are first seen; change it per player on the Players tab after).");

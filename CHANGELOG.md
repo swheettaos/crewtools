@@ -2,6 +2,13 @@
 
 Each release's section is its notes on the GitHub releases page (`tools/release.sh` tags it; GitHub publishes it).
 
+## Unreleased
+
+- **The cleanup removes recovery boxes too.** Moon Sweepers 1.1 leaves goods in recovery boxes to be picked up, and
+  the cleanup only knew the old loose capsules, so the boxes piled up. Now each cleanup removes every recovery box with
+  the goods in it, a few a frame like capsules, and tells crew-mates' games so the boxes go for everyone. The crew-chat
+  warning a minute before says so: pick up what you want to keep.
+
 ## 1.3.0
 
 For Moon Sweepers 1.1.2, which changed the crew code Crew Tools hooks: **this version needs 1.1.2 or later**, and 1.2.7

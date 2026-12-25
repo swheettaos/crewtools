@@ -17,7 +17,7 @@ back. Vehicles are only reclaimed on a ban, and always matched by Steam id, neve
 ## Cleanup
 
 Every N minutes (default 30), loose capsules and bricks lying around are removed, with a crew-chat warning a minute
-before. It's spread over frames so the game doesn't hitch. Rules tab: on/off, how often, and Slow/Fast removal.
+before. So are recovery boxes (Moon Sweepers 1.1 and later), with the goods in them: pick up what you want to keep first. It's spread over frames so the game doesn't hitch. Rules tab: on/off, how often, and Slow/Fast removal.
 
 ## Welcome and server name
 

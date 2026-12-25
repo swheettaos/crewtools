@@ -106,7 +106,7 @@ install "players: new CrewTools.players.txt (no earlier player files)".
 | **Money** | The game prices and charges crew-mates' building, buying and selling itself. Crew Tools writes every change to the team's money, with what it was for, to `CrewPermissions.money.log`, and catches impossible kilograms in a sale, load or unload. A catch: refused, every switch off, then Ban / Kick / Restrict, at once or ask you. |
 | **Welcome** | A crew-chat greeting when someone joins, then one line per protected base. |
 | **Server name** | Your server name, saved and put on every game you host. |
-| **Cleanup** | Every N minutes, loose capsules and bricks lying around are removed, with a crew-chat warning a minute before. Spread over frames so the game doesn't hitch. |
+| **Cleanup** | Every N minutes, loose capsules and bricks lying around and recovery boxes are removed, with a crew-chat warning a minute before. Spread over frames so the game doesn't hitch. |
 | **Ban reclaim** | Ban someone and everything they built (buildings, robots, belts) and their vehicles is removed with the game's normal refund paid back to the team, a piece at a time, no freeze. |
 | **Leaving players** | Keep their vehicles, upgrades and all, for when they come back (a crash or lost connection too). Vehicles are only reclaimed on a ban, matched by Steam id: refunded at the garage price plus every upgrade level bought, at the game's prices. |
 

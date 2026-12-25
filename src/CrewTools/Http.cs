@@ -20,7 +20,7 @@ namespace CrewTools;
 //   POST /crew/players/remove?id=[&ban=1]   kick (or ban: what they built is removed and refunded)
 //   POST /crew/players/unban?id=
 //   POST /crew/settings/modify          zone=<Base>&on=0|1, zone=<Base>&metres=N, cap=N, name=..., cleanup=0|1, cleanupMinutes=N
-//   POST /crew/cleanup                  the loose-capsule cleanup in one minute (its usual warning goes out in crew chat now)
+//   POST /crew/cleanup                  the cleanup (loose capsules, recovery boxes) in one minute (its usual warning goes out in crew chat now)
 internal static class Http
 {
     // one line per endpoint, for a host's help list ("METHOD /path?params | what it does")
@@ -34,7 +34,7 @@ internal static class Http
         "POST /crew/players/remove?id=&ban=1 | Kick, or ban (what they built is removed and refunded)",
         "POST /crew/players/unban?id= | Unban: they can join again",
         "POST /crew/settings/modify | zone=<Base>&on=0|1, zone=<Base>&metres=N, cap=N, name=, cleanup=0|1, cleanupMinutes=N",
-        "POST /crew/cleanup | The loose-capsule cleanup in one minute (its warning goes to crew chat now)",
+        "POST /crew/cleanup | The cleanup of loose capsules and recovery boxes in one minute (its warning goes to crew chat now)",
     };
 
     static readonly JsonSerializerOptions Options = new() { IncludeFields = true };
