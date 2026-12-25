@@ -60,7 +60,7 @@ public sealed class Plugin : BasePlugin
 // reclaim's queue, cheating popups not yet answered.
 public sealed class Tools
 {
-    internal const string Guid = "swheet.moonsweepers.crewtools", Version = "1.3.0";
+    internal const string Guid = "swheet.moonsweepers.crewtools", Version = "1.3.1";
     // The oldest Moon Sweepers this Crew Tools runs on: the game's crew code it hooks changed in 1.1.2. On an older game
     // it stays off and says so (Start). tools/package.sh writes it into the release notes, where LunarLink's updater
     // reads it and won't install this version on an older game.

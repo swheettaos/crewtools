@@ -2,7 +2,7 @@
 
 Each release's section is its notes on the GitHub releases page (`tools/release.sh` tags it; GitHub publishes it).
 
-## Unreleased
+## 1.3.1
 
 - **The cleanup removes recovery boxes too.** Moon Sweepers 1.1 leaves goods in recovery boxes to be picked up, and
   the cleanup only knew the old loose capsules, so the boxes piled up. Now each cleanup removes every recovery box with
